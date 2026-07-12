@@ -1,19 +1,14 @@
-const oracledb = require('oracledb');
-oracledb.outFormat = oracledb.OUT_FORMAT_ARRAY;   // CRITICAL
+const { Pool } = require('pg');
 
-const dbConfig = {
-    user: 'shopverse',
-    password: 'YourAppPassword123',   // change if needed
-    connectString: 'localhost:1521/XEPDB1'
-};
-
-let pool;
+const pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    ssl: {
+        rejectUnauthorized: false
+    }
+});
 
 async function getConnection() {
-    if (!pool) {
-        pool = await oracledb.createPool(dbConfig);
-    }
-    return await pool.getConnection();
+    return await pool.connect();
 }
 
 module.exports = { getConnection };
